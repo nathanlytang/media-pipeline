@@ -1,0 +1,81 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: status-service
+  namespace: media-pipeline
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: status-service
+  template:
+    metadata:
+      labels:
+        app: status-service
+    spec:
+      containers:
+        - name: status-service
+          image: status-service:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3002
+          env:
+            - name: PORT
+              value: "3002"
+            - name: MINIO_ENDPOINT
+              valueFrom:
+                configMapKeyRef:
+                  name: media-pipeline-config
+                  key: MINIO_ENDPOINT
+            - name: MINIO_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: media-pipeline-config
+                  key: MINIO_PORT
+            - name: MINIO_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: media-pipeline-secrets
+                  key: MINIO_ACCESS_KEY
+            - name: MINIO_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: media-pipeline-secrets
+                  key: MINIO_SECRET_KEY
+            - name: KAFKA_BROKERS
+              valueFrom:
+                configMapKeyRef:
+                  name: media-pipeline-config
+                  key: KAFKA_BROKERS
+            - name: KAFKA_GROUP_ID
+              value: "status-group"
+            - name: PRESIGNED_URL_EXPIRY
+              valueFrom:
+                configMapKeyRef:
+                  name: media-pipeline-config
+                  key: PRESIGNED_URL_EXPIRY
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 3002
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 3002
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: status-service
+  namespace: media-pipeline
+spec:
+  selector:
+    app: status-service
+  ports:
+    - name: http
+      port: 3002
+      targetPort: 3002

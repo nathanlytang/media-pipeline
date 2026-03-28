@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: media-pipeline-config
+  namespace: media-pipeline
+data:
+  MINIO_ENDPOINT: "minio"
+  MINIO_PORT: "9000"
+  MINIO_USE_SSL: "false"
+  KAFKA_BROKERS: "kafka:9092"
+  RAW_BUCKET: "raw-media"
+  PROCESSED_BUCKET: "processed-media"
+  PRESIGNED_URL_EXPIRY: "3600"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: media-pipeline-secrets
+  namespace: media-pipeline
+type: Opaque
+stringData:
+  MINIO_ACCESS_KEY: minioadmin
+  MINIO_SECRET_KEY: minioadmin

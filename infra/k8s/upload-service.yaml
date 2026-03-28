@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: upload-service
+  namespace: media-pipeline
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: upload-service
+  template:
+    metadata:
+      labels:
+        app: upload-service
+    spec:
+      containers:
+        - name: upload-service
+          image: upload-service:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 50051
+          env:
+            - name: GRPC_PORT
+              value: "50051"
+            - name: MINIO_ENDPOINT
+              valueFrom:
+                configMapKeyRef:
+                  name: media-pipeline-config
+                  key: MINIO_ENDPOINT
+            - name: MINIO_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: media-pipeline-config
+                  key: MINIO_PORT
+            - name: MINIO_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: media-pipeline-secrets
+                  key: MINIO_ACCESS_KEY
+            - name: MINIO_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: media-pipeline-secrets
+                  key: MINIO_SECRET_KEY
+            - name: KAFKA_BROKERS
+              valueFrom:
+                configMapKeyRef:
+                  name: media-pipeline-config
+                  key: KAFKA_BROKERS
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: upload-service
+  namespace: media-pipeline
+spec:
+  selector:
+    app: upload-service
+  ports:
+    - name: grpc
+      port: 50051
+      targetPort: 50051
