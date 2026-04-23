@@ -12,7 +12,7 @@
     "kafkajs": "^2.2.4",
     "minio": "^8.0.0",
     "sharp": "^0.33.2",
-    "uuid": "^9.0.1"
+    "uuid": "^14.0.0"
   },
   "devDependencies": {
     "@types/node": "^20.11.0",
