@@ -13,7 +13,7 @@
     "@grpc/proto-loader": "^0.7.12",
     "kafkajs": "^2.2.4",
     "minio": "^8.0.0",
-    "uuid": "^9.0.1"
+    "uuid": "^14.0.0"
   },
   "devDependencies": {
     "@types/node": "^20.11.0",
